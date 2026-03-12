@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moriarty Group – Weekly Roster</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Open+Sans:wght@400;600&display=swap');
+
+:root {
+–green: #00703c;
+–green-dark: #005a30;
+–green-light: #e8f5ee;
+–green-mid: #c2e0ce;
+–accent: #ffcc00;
+–text: #1a1a1a;
+–muted: #666;
+–border: #d0d0d0;
+–bg: #f0f4f1;
+–white: #ffffff;
+}
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: ‘Open Sans’, sans-serif; background: var(–bg); color: var(–text); min-height: 100vh; }
+
+header { background: var(–green); color: white; padding: 16px 20px 12px; text-align: center; }
+.logo { font-family: ‘Montserrat’, sans-serif; font-weight: 900; font-size: 22px; letter-spacing: 3px; }
+.estd { font-size: 10px; letter-spacing: 2px; opacity: 0.6; margin-top: 1px; }
+.page-title { font-family: ‘Montserrat’, sans-serif; font-size: 13px; font-weight: 600; margin-top: 7px; letter-spacing: 2px; opacity: 0.85; }
+
+.container { max-width: 900px; margin: 0 auto; padding: 14px; }
+
+.card { background: var(–white); border-radius: 10px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,112,60,0.08); }
+
+.card-title { font-family: ‘Montserrat’, sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(–green); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(–green-light); }
+
+.meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.meta-grid .full { grid-column: 1 / -1; }
+
+label { font-size: 11px; font-weight: 700; color: var(–muted); text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 4px; }
+
+input[type=text], input[type=date], input[type=email] {
+width: 100%; padding: 9px 11px; border: 1.5px solid var(–border); border-radius: 6px;
+font-size: 14px; font-family: ‘Open Sans’, sans-serif; color: var(–text); background: white; transition: border-color 0.15s;
+}
+input:focus { outline: none; border-color: var(–green); box-shadow: 0 0 0 3px rgba(0,112,60,0.1); }
+
+.dept-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.dept-tab { padding: 7px 13px; border-radius: 20px; border: 2px solid var(–border); background: white; font-size: 12px; font-weight: 700; cursor: pointer; font-family: ‘Montserrat’, sans-serif; color: var(–muted); letter-spacing: 0.5px; transition: all 0.15s; }
+.dept-tab.active { background: var(–green); border-color: var(–green); color: white; }
+.dept-tab:hover:not(.active) { border-color: var(–green); color: var(–green); }
+
+/* Staff management */
+.staff-mgmt { background: var(–green-light); border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+.staff-mgmt-title { font-size: 11px; font-weight: 700; color: var(–green-dark); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+.staff-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.staff-chip { display: inline-flex; align-items: center; gap: 5px; background: white; border: 1.5px solid var(–green-mid); border-radius: 20px; padding: 4px 10px 4px 12px; font-size: 12px; font-weight: 600; color: var(–text); }
+.staff-chip .remove-chip { background: none; border: none; color: #aaa; font-size: 14px; cursor: pointer; padding: 0; line-height: 1; transition: color 0.15s; }
+.staff-chip .remove-chip:hover { color: #cc4444; }
+.add-staff-form { display: flex; gap: 8px; }
+.add-staff-form input { flex: 1; padding: 7px 10px; font-size: 13px; }
+.add-staff-form button { padding: 7px 14px; background: var(–green); color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: 700; font-family: ‘Montserrat’, sans-serif; cursor: pointer; white-space: nowrap; }
+
+/* Roster Table */
+.roster-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+table.roster { width: 100%; border-collapse: collapse; min-width: 620px; font-size: 13px; }
+
+table.roster thead tr.dept-banner th { background: var(–green); color: white; font-family: ‘Montserrat’, sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 1.5px; padding: 8px 10px; text-align: left; }
+
+table.roster thead tr.day-header th { background: var(–green-light); color: var(–green-dark); font-family: ‘Montserrat’, sans-serif; font-weight: 700; font-size: 11px; padding: 7px 6px; text-align: center; border: 1px solid var(–green-mid); white-space: nowrap; }
+table.roster thead tr.day-header th.name-col { text-align: left; min-width: 140px; padding-left: 10px; }
+table.roster thead tr.day-header th.total-col { background: var(–green); color: white; min-width: 64px; }
+
+table.roster tbody tr { border-bottom: 1px solid var(–border); transition: background 0.1s; }
+table.roster tbody tr:hover { background: #f8fdf9; }
+table.roster tbody tr:nth-child(even) { background: #fbfdfb; }
+table.roster tbody tr:nth-child(even):hover { background: #f4faf6; }
+
+table.roster tbody td { padding: 5px 4px; border: 1px solid var(–border); text-align: center; vertical-align: middle; }
+table.roster tbody td.name-cell { text-align: left; padding: 6px 8px; min-width: 140px; font-size: 13px; font-weight: 600; color: var(–text); }
+table.roster tbody td.total-cell { background: var(–green-light); font-family: ‘Montserrat’, sans-serif; font-weight: 700; font-size: 12px; color: var(–green-dark); white-space: nowrap; }
+
+.shift-input { border: 1px solid transparent; background: transparent; font-size: 12px; font-family: ‘Open Sans’, sans-serif; color: var(–text); width: 100%; padding: 5px 3px; text-align: center; border-radius: 4px; min-width: 72px; }
+.shift-input:focus { outline: none; border-color: var(–green); background: white; box-shadow: 0 0 0 2px rgba(0,112,60,0.1); }
+.shift-input::placeholder { color: #ccc; }
+.shift-input.has-value { font-weight: 600; }
+.shift-input.is-off { color: var(–muted); font-style: italic; }
+
+.net-hours { font-size: 10px; font-weight: 700; color: var(–green); display: block; margin-top: 1px; }
+.net-off { font-size: 10px; color: #bbb; display: block; margin-top: 1px; }
+
+.dept-totals-bar { display: flex; justify-content: flex-end; align-items: center; gap: 16px; padding: 10px 12px; background: var(–green); border-radius: 7px; color: white; margin-top: 10px; font-family: ‘Montserrat’, sans-serif; font-weight: 700; font-size: 13px; }
+.dept-totals-bar .label { opacity: 0.8; font-weight: 400; font-size: 12px; }
+
+.law-note { font-size: 11px; color: var(–muted); background: #fffbe6; border-left: 3px solid var(–accent); padding: 8px 12px; border-radius: 0 6px 6px 0; margin-top: 12px; line-height: 1.6; }
+
+.email-btn { width: 100%; padding: 15px; background: var(–green); color: white; border: none; border-radius: 8px; font-size: 16px; font-family: ‘Montserrat’, sans-serif; font-weight: 700; letter-spacing: 1px; cursor: pointer; margin-top: 8px; transition: background 0.2s; }
+.email-btn:hover { background: var(–green-dark); }
+.hint { font-size: 11px; color: var(–muted); margin-top: 4px; }
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="logo">MORIARTY GROUP</div>
+  <div class="estd">ESTD 1987</div>
+  <div class="page-title">WEEKLY STAFF ROSTER</div>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <div class="card-title">Week Details</div>
+    <div class="meta-grid">
+      <div>
+        <label>Week Starting (Sunday)</label>
+        <input type="date" id="weekStart" onchange="renderActiveDept()">
+      </div>
+      <div>
+        <label>Store / Location</label>
+        <input type="text" id="storeName" placeholder="e.g. Skerries" oninput="updateBanner()">
+      </div>
+      <div class="full">
+        <label>Prepared By</label>
+        <input type="text" id="preparedBy" placeholder="Department head name">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Department Roster</div>
+    <div class="dept-tabs" id="deptTabs"></div>
+    <div id="rosterContainer"></div>
+    <div class="law-note">
+      ℹ️ <strong>Irish Working Time Act 1997 — breaks auto-deducted:</strong>
+      &nbsp; Under 4.5hrs = no break &nbsp;·&nbsp; 4.5–6hrs = 15 min &nbsp;·&nbsp; 6–8hrs = 30 min &nbsp;·&nbsp; 8hrs+ = 1 hour
+      <br>Enter shifts as <strong>07:00-17:00</strong> · Type <strong>OFF</strong>, <strong>D/O</strong>, <strong>AL</strong> or <strong>HOLS</strong> for days off / leave.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Send Roster</div>
+    <label>Recipient Email</label>
+    <input type="email" id="hrEmail" placeholder="e.g. hr@moriartygroup.ie">
+    <p class="hint">Enter HR or manager email — the full roster will be sent as a clear summary.</p>
+    <button class="email-btn" onclick="emailRoster()">📧 &nbsp;Email Roster</button>
+  </div>
+
+</div>
+
+<script>
+const DEPARTMENTS = ["Butchers","Deli","Shop Floor","Tills","Vans","Cash Office","HR"];
+const DAY_NAMES   = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+// Pre-filled staff lists per department
+const DEFAULT_STAFF = {
+  "Butchers":    ["Alexander Khalikov","Billy Peters","Ethan Forristal","Gregory Lynch","Liam Phillips","Stephen Heenan"],
+  "Deli":        ["Abigail Jaskan","Alice Ellis D","Holly O'Connor","Jessica Cox","Katie Gaffney","Natalin Chyshladdiy","Peter Kennon","Rowena Murphy","Shakira Panaghia","Sigita Sarkane"],
+  "Shop Floor":  ["Joe Fanning","Liam Lynam Nguyen","Luke Armstrong","Mark Mc Allister","Mark Keogh","Noel Morris","Rolands Zedlemi","Ross Ryan","William Byrne McClelland","Angelo Mendes","Andrea Pesce","Brian Grimes Snr","Brendan Walsh","Daniel Nico Vitan","David Hogan","Dylan McCarthy","Ellie Mcgee","Fiona Connell","Jack Crilly","Jake Branagan","James Byrne"],
+  "Tills":       ["Joyce Mc Garry","Mara O'Donohoe","Marriam Buffone","Maya Broderick","Nicole Byrne","Paula Nugent","Pauline Woodcock","Rachael McBride","Sarah El Shamy","Sophie Murny","Stella Moore","Alice Flood","Aoife Mc Kenna","Bridie Tulie","Caroline Young","Charlotte Joyce","Clara Monik","Clara Lindsay","Emilia Zedemi","Evan Burns","Franklin Mangaliso","Jane Kehoe"],
+  "Vans":        [],
+  "Cash Office": [],
+  "HR":          []
+};
+
+// State
+let staffLists = {};   // dept -> [name, ...]
+let rosterShifts = {}; // dept -> { name -> [7 shifts] }
+let activeDept = DEPARTMENTS[0];
+
+function init() {
+  // Deep copy default staff
+  DEPARTMENTS.forEach(d => {
+    staffLists[d] = [...(DEFAULT_STAFF[d] || [])];
+    rosterShifts[d] = {};
+    staffLists[d].forEach(name => { rosterShifts[d][name] = Array(7).fill(""); });
+  });
+
+  const today = new Date();
+  const sunday = new Date(today);
+  sunday.setDate(today.getDate() - today.getDay());
+  document.getElementById("weekStart").value = sunday.toISOString().split("T")[0];
+
+  buildTabs();
+  renderActiveDept();
+}
+
+function buildTabs() {
+  const wrap = document.getElementById("deptTabs");
+  wrap.innerHTML = "";
+  DEPARTMENTS.forEach(d => {
+    const btn = document.createElement("button");
+    btn.className = "dept-tab" + (d === activeDept ? " active" : "");
+    btn.textContent = d + (staffLists[d].length ? ` (${staffLists[d].length})` : "");
+    btn.onclick = () => { saveCurrent(); activeDept = d; buildTabs(); renderActiveDept(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function getDayHeaders() {
+  const val = document.getElementById("weekStart").value;
+  if (!val) return DAY_NAMES.map(d => `<span>${d}</span>`);
+  const start = new Date(val);
+  return DAY_NAMES.map((d, i) => {
+    const dt = new Date(start);
+    dt.setDate(start.getDate() + i);
+    return `${d}<br><span style="font-weight:400;font-size:10px">${dt.getDate()}/${dt.getMonth()+1}</span>`;
+  });
+}
+
+function calcBreak(gross) {
+  if (gross >= 8)   return 1;
+  if (gross > 6)    return 0.5;
+  if (gross >= 4.5) return 0.25;
+  return 0;
+}
+
+function isOff(t) {
+  if (!t) return false;
+  const up = t.trim().toUpperCase();
+  return ["OFF","D/O","RD","AL","SL","HOLS","LEAVE","-"].includes(up);
+}
+
+function calcNet(val) {
+  if (!val || !val.trim() || isOff(val)) return null;
+  const t = val.trim();
+  const m = t.match(/^(\d{1,2})[:.h](\d{2})\s*[-–]\s*(\d{1,2})[:.h](\d{2})$/);
+  if (!m) return null;
+  const s = parseInt(m[1]) + parseInt(m[2])/60;
+  let f   = parseInt(m[3]) + parseInt(m[4])/60;
+  let gross = f - s;
+  if (gross < 0) gross += 24;
+  if (gross <= 0) return null;
+  return gross - calcBreak(gross);
+}
+
+function formatH(h) {
+  if (!h || isNaN(h) || h === 0) return "";
+  const hrs = Math.floor(h);
+  const mins = Math.round((h - hrs) * 60);
+  return mins === 0 ? `${hrs}h` : `${hrs}h ${mins}m`;
+}
+
+function safeId(name) {
+  return name.replace(/[^a-zA-Z0-9]/g, '_');
+}
+
+function saveCurrent() {
+  const dept = activeDept;
+  staffLists[dept].forEach(name => {
+    if (!rosterShifts[dept][name]) rosterShifts[dept][name] = Array(7).fill("");
+    for (let i = 0; i < 7; i++) {
+      const el = document.getElementById(`shift_${dept}_${safeId(name)}_${i}`);
+      if (el) rosterShifts[dept][name][i] = el.value;
+    }
+  });
+}
+
+function addStaffMember(dept) {
+  const input = document.getElementById(`newStaffInput_${dept}`);
+  if (!input) return;
+  const name = input.value.trim();
+  if (!name) return;
+  if (staffLists[dept].includes(name)) { input.value = ""; return; }
+  if (staffLists[dept].length >= 20) { alert("Maximum 20 staff per department reached."); return; }
+  staffLists[dept].push(name);
+  rosterShifts[dept][name] = Array(7).fill("");
+  input.value = "";
+  buildTabs();
+  renderActiveDept();
+}
+
+function removeStaffMember(dept, name) {
+  saveCurrent();
+  staffLists[dept] = staffLists[dept].filter(n => n !== name);
+  delete rosterShifts[dept][name];
+  buildTabs();
+  renderActiveDept();
+}
+
+function updateBanner() {
+  const el = document.getElementById("banner_text");
+  if (el) {
+    const store = document.getElementById("storeName").value || "Store";
+    const week  = document.getElementById("weekStart").value || "—";
+    el.textContent = `${activeDept}  ·  Week: ${week}  ·  ${store}`;
+  }
+}
+
+function renderActiveDept() {
+  const dept = activeDept;
+  const dayHeaders = getDayHeaders();
+  const staff = staffLists[dept] || [];
+  const store = document.getElementById("storeName").value || "Store";
+  const week  = document.getElementById("weekStart").value || "—";
+
+  let html = ``;
+
+  // Staff management panel
+  html += `
+  <div class="staff-mgmt">
+    <div class="staff-mgmt-title">👥 Staff List — ${dept} (${staff.length}/20)</div>
+    <div class="staff-list" id="staffChips_${dept}">`;
+
+  staff.forEach(name => {
+    html += `<div class="staff-chip">${name} <button class="remove-chip" onclick="removeStaffMember('${dept}','${name.replace(/'/g,"\\'")}')">×</button></div>`;
+  });
+
+  html += `</div>
+    <div class="add-staff-form">
+      <input type="text" id="newStaffInput_${dept}" placeholder="Add new staff member..." onkeydown="if(event.key==='Enter') addStaffMember('${dept}')">
+      <button onclick="addStaffMember('${dept}')">+ Add</button>
+    </div>
+  </div>`;
+
+  // Roster table
+  html += `
+  <div class="roster-table-wrap">
+  <table class="roster">
+    <thead>
+      <tr class="dept-banner">
+        <th colspan="10" id="banner_text">${dept}  ·  Week: ${week}  ·  ${store}</th>
+      </tr>
+      <tr class="day-header">
+        <th class="name-col">Name</th>
+        ${dayHeaders.map(d => `<th>${d}</th>`).join("")}
+        <th class="total-col">Total</th>
+      </tr>
+    </thead>
+    <tbody>`;
+
+  let deptTotal = 0;
+
+  staff.forEach(name => {
+    const shifts = rosterShifts[dept][name] || Array(7).fill("");
+    let rowTotal = 0;
+    let dayCells = "";
+
+    for (let i = 0; i < 7; i++) {
+      const val = shifts[i] || "";
+      const net = calcNet(val);
+      if (net !== null) rowTotal += net;
+      const off = isOff(val);
+      const badge = net !== null
+        ? `<span class="net-hours">${formatH(net)}</span>`
+        : (off ? `<span class="net-off">${val.trim().toUpperCase()}</span>` : "");
+      dayCells += `
+        <td>
+          <input class="shift-input${val ? (off ? " is-off" : " has-value") : ""}"
+            id="shift_${dept}_${safeId(name)}_${i}"
+            value="${val}"
+            placeholder="—"
+            oninput="liveUpdate('${dept}','${name.replace(/'/g,"\\'")}',${i})"
+            onchange="liveUpdate('${dept}','${name.replace(/'/g,"\\'")}',${i})">
+          <span id="net_${dept}_${safeId(name)}_${i}">${badge}</span>
+        </td>`;
+    }
+
+    deptTotal += rowTotal;
+
+    html += `
+      <tr>
+        <td class="name-cell">${name}</td>
+        ${dayCells}
+        <td class="total-cell" id="rowtotal_${dept}_${safeId(name)}">${rowTotal > 0 ? formatH(rowTotal) : "—"}</td>
+      </tr>`;
+  });
+
+  if (staff.length === 0) {
+    html += `<tr><td colspan="10" style="text-align:center;padding:20px;color:#aaa;font-style:italic;">No staff added yet — use the panel above to add staff</td></tr>`;
+  }
+
+  html += `</tbody></table></div>`;
+
+  html += `
+  <div class="dept-totals-bar">
+    <span class="label">Department Total Hours</span>
+    <span id="deptTotal_${dept}">${formatH(deptTotal) || "0h"}</span>
+  </div>`;
+
+  document.getElementById("rosterContainer").innerHTML = html;
+}
+
+function liveUpdate(dept, name, dayIndex) {
+  const el = document.getElementById(`shift_${dept}_${safeId(name)}_${dayIndex}`);
+  if (!el) return;
+  if (!rosterShifts[dept][name]) rosterShifts[dept][name] = Array(7).fill("");
+  rosterShifts[dept][name][dayIndex] = el.value;
+
+  // Update badge for this cell
+  const val = el.value;
+  const net = calcNet(val);
+  const off = isOff(val);
+  const badge = document.getElementById(`net_${dept}_${safeId(name)}_${dayIndex}`);
+  if (badge) {
+    if (net !== null) badge.innerHTML = `<span class="net-hours">${formatH(net)}</span>`;
+    else if (off)     badge.innerHTML = `<span class="net-off">${val.trim().toUpperCase()}</span>`;
+    else              badge.innerHTML = "";
+  }
+
+  // Update row total
+  let rowTotal = 0;
+  for (let i = 0; i < 7; i++) {
+    const n = calcNet(rosterShifts[dept][name][i] || "");
+    if (n !== null) rowTotal += n;
+  }
+  const rowEl = document.getElementById(`rowtotal_${dept}_${safeId(name)}`);
+  if (rowEl) rowEl.textContent = rowTotal > 0 ? formatH(rowTotal) : "—";
+
+  // Update dept total
+  let deptTotal = 0;
+  (staffLists[dept] || []).forEach(n => {
+    for (let i = 0; i < 7; i++) {
+      const net = calcNet((rosterShifts[dept][n] || [])[i] || "");
+      if (net !== null) deptTotal += net;
+    }
+  });
+  const deptEl = document.getElementById(`deptTotal_${dept}`);
+  if (deptEl) deptEl.textContent = formatH(deptTotal) || "0h";
+}
+
+function emailRoster() {
+  saveCurrent();
+  const hrEmail   = document.getElementById("hrEmail").value;
+  const store     = document.getElementById("storeName").value;
+  const weekStart = document.getElementById("weekStart").value;
+  const prepBy    = document.getElementById("preparedBy").value;
+
+  const days = DAY_NAMES.map((d, i) => {
+    if (!weekStart) return d;
+    const dt = new Date(weekStart);
+    dt.setDate(dt.getDate() + i);
+    return `${d} ${dt.getDate()}/${dt.getMonth()+1}`;
+  });
+
+  let text = `MORIARTY GROUP — WEEKLY ROSTER\n`;
+  text += `Store: ${store}\nWeek Starting: ${weekStart}\nPrepared By: ${prepBy}\n\n`;
+
+  DEPARTMENTS.forEach(dept => {
+    const staff = staffLists[dept] || [];
+    if (!staff.length) return;
+    text += `${"═".repeat(55)}\n${dept.toUpperCase()}\n${"═".repeat(55)}\n`;
+    const col = 22;
+    text += "Name".padEnd(col) + days.map(d => d.padEnd(14)).join("") + "TOTAL\n";
+    text += "-".repeat(col + 14*7 + 5) + "\n";
+    let deptTotal = 0;
+    staff.forEach(name => {
+      const shifts = rosterShifts[dept][name] || [];
+      let rowTotal = 0;
+      const cells = shifts.map(s => {
+        const net = calcNet(s || "");
+        if (net !== null) { rowTotal += net; return (s || "").padEnd(14); }
+        return (isOff(s) ? s.trim().toUpperCase() : "OFF").padEnd(14);
+      });
+      text += name.padEnd(col) + cells.join("") + (formatH(rowTotal) || "0h") + "\n";
+      deptTotal += rowTotal;
+    });
+    text += `\nDept Total: ${formatH(deptTotal) || "0h"}\n\n`;
+  });
+
+  const subject = `Weekly Roster — ${store} — w/c ${weekStart}`;
+  window.location.href = `mailto:${encodeURIComponent(hrEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+}
+
+init();
+</script>
+
+</body>
+</html>
